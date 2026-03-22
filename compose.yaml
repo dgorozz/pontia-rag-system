@@ -1,0 +1,58 @@
+services:
+  chroma:
+    image: chromadb/chroma
+    volumes:
+      - ./chroma-data:/data
+      - ./chroma-config/config.yaml:/etc/chroma/config.yaml
+    environment:
+      - CONFIG_PATH=/etc/chroma/config.yaml
+    ports:
+      - "8000:8000"
+
+  ollama:
+    image: ollama/ollama:0.18.1
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_storage:/root/.ollama
+      - ./run_ollama_and_pull_models.sh:/tmp/run_ollama_and_pull_models.sh
+    entrypoint: ["/bin/sh", "/tmp/run_ollama_and_pull_models.sh"]
+
+    # comment if no gpu required or not configured
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  ingestion:
+    build:
+      context: .
+      dockerfile: ingestion/Dockerfile.ingestion
+    environment:
+      - CHROMADB_HOST=chroma
+      - CHROMADB_PORT=8000
+      - OLLAMA_HOST=ollama
+    depends_on:
+      - chroma
+      - ollama
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      - CHROMADB_HOST=chroma
+      - CHROMADB_PORT=8000
+      - OLLAMA_BASE_URL=http://ollama:11434
+    depends_on:
+      - chroma
+      - ollama
+    ports:
+      - "8001:8000"
+
+
+volumes:
+  ollama_storage:

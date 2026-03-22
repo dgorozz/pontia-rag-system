@@ -1,0 +1,3 @@
+# GENERAL SETTINGS
+persist_path: "/data"
+default_knn_index: "hnsw"
