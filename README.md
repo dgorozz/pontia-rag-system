@@ -39,3 +39,9 @@ La respuesta será un JSON con este esquema:
     "urls": [<url1>, <url2>, ...]
 }
 ```
+
+## Nota
+
+Durante el desarrollo de la práctica, me he encontrado con algunos problemas al hacer pull de modelos de los repositorios de Ollama. Dado que el horario coincidía con horarios de partidos de La Liga de fútbol de España, intuyo que el problema pudiera ser las restricciones que se hacen en el país contra la piratería en servidores Cloudflare. Espero que no suceda, al menos, en el momento de la corrección del ejercicio.
+
+Si por cualquier motivo la descarga no se realiza en los 50 retries definidos en el healthcheck pero no es un problema como el mencionado anteriormente, aumentar las retries o el intervalo de tiempo para darle más tiempo a la descarga.
