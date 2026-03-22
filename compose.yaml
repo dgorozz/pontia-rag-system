@@ -17,6 +17,12 @@ services:
       - ollama_storage:/root/.ollama
       - ./run_ollama_and_pull_models.sh:/tmp/run_ollama_and_pull_models.sh
     entrypoint: ["/bin/sh", "/tmp/run_ollama_and_pull_models.sh"]
+    healthcheck:
+      test: ["CMD", "test", "-f", "/tmp/models_ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 50
+      start_period: 10s
 
     # comment if no gpu required or not configured
     deploy:
@@ -36,8 +42,10 @@ services:
       - CHROMADB_PORT=8000
       - OLLAMA_HOST=ollama
     depends_on:
-      - chroma
-      - ollama
+      chroma:
+        condition: service_started
+      ollama:
+        condition: service_healthy
 
   api:
     build:
@@ -48,8 +56,10 @@ services:
       - CHROMADB_PORT=8000
       - OLLAMA_BASE_URL=http://ollama:11434
     depends_on:
-      - chroma
-      - ollama
+      chroma:
+        condition: service_started
+      ollama:
+        condition: service_healthy
     ports:
       - "8001:8000"
 
